@@ -1,0 +1,374 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS System PKR</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-shape shape-a"></div>
+  <div class="bg-shape shape-b"></div>
+
+  <section id="loginScreen" class="auth-shell panel">
+    <p class="eyebrow">Retail Desk Pakistan</p>
+    <h1>POS Login</h1>
+    <p class="muted">Sign in as admin or cashier.</p>
+
+    <form id="loginForm" class="auth-form">
+      <label>
+        Username
+        <input id="loginUsername" type="text" autocomplete="username" required />
+      </label>
+      <label>
+        Password
+        <input id="loginPassword" type="password" autocomplete="current-password" required />
+      </label>
+      <button type="submit">Login</button>
+    </form>
+
+    <div class="login-hint">
+      <p><strong>Default Accounts</strong></p>
+      <p>Admin: <code>admin / admin123</code></p>
+      <p>Cashier: <code>cashier / cashier123</code></p>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Retail Desk Pakistan</p>
+        <h1>POS System</h1>
+      </div>
+      <div class="topbar-right">
+        <p id="clock" class="clock"></p>
+        <p id="sessionBadge" class="session-badge"></p>
+        <button id="logoutBtn" type="button" class="secondary-btn">Logout</button>
+      </div>
+    </header>
+
+    <nav id="sectionNav" class="section-nav" aria-label="Section Navigation">
+      <a class="section-link active" href="#productsSection" data-target="productsSection">Products</a>
+      <a class="section-link" href="#cartSection" data-target="cartSection">Checkout</a>
+      <a class="section-link" href="#returnsSection" data-target="returnsSection">Returns</a>
+      <a class="section-link" href="#adminInventorySection" data-target="adminInventorySection" data-admin-link="true">Inventory</a>
+      <a class="section-link" href="#userManagementSection" data-target="userManagementSection" data-admin-link="true">Users</a>
+      <a class="section-link" href="#endOfDaySection" data-target="endOfDaySection" data-admin-link="true">Closing</a>
+      <a class="section-link" href="#auditSection" data-target="auditSection" data-admin-link="true">Audit Log</a>
+      <a class="section-link" href="#salesDashboardSection" data-target="salesDashboardSection">Dashboard</a>
+    </nav>
+
+    <main class="layout">
+      <section id="productsSection" class="panel products-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="section-category category-sales">Sales</span>
+            <h2>Products</h2>
+          </div>
+          <input id="productSearch" type="search" placeholder="Search name/category/barcode" />
+        </div>
+
+        <div class="barcode-add">
+          <label>
+            Scan Barcode
+            <input id="barcodeScanInput" type="text" placeholder="Scan or type barcode" />
+          </label>
+          <button id="barcodeAddBtn" type="button">Add by Barcode</button>
+          <button id="scannerModeBtn" type="button" class="secondary-btn">Scanner Mode: Off</button>
+        </div>
+
+        <div id="productsGrid" class="products-grid"></div>
+      </section>
+
+      <section id="cartSection" class="panel cart-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="section-category category-checkout">Checkout</span>
+            <h2>Cart</h2>
+          </div>
+        </div>
+
+        <div class="cart-table-wrap">
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+        </div>
+
+        <div class="totals">
+          <label>
+            Tax %
+            <input id="taxRateInput" type="number" min="0" max="100" step="0.1" value="5" />
+          </label>
+          <label>
+            Discount
+            <div class="discount-row">
+              <select id="discountTypeSelect">
+                <option value="none">None</option>
+                <option value="percent">Percent (%)</option>
+                <option value="fixed">Fixed (PKR)</option>
+              </select>
+              <input id="discountValueInput" type="number" min="0" step="0.01" value="0" />
+            </div>
+          </label>
+          <p>Subtotal <span id="subtotalValue">PKR 0.00</span></p>
+          <p>Discount <span id="discountAmountValue">PKR 0.00</span></p>
+          <p>Net Subtotal <span id="netSubtotalValue">PKR 0.00</span></p>
+          <p>Tax <span id="taxValue">PKR 0.00</span></p>
+          <p class="grand">Grand Total <span id="totalValue">PKR 0.00</span></p>
+        </div>
+
+        <div class="checkout-box">
+          <label>
+            Cash Received
+            <input id="cashInput" type="number" min="0" step="0.01" placeholder="0.00" />
+          </label>
+          <button id="checkoutBtn" type="button">Checkout</button>
+        </div>
+
+        <div class="receipt-actions">
+          <button id="printReceiptBtn" type="button" class="secondary-btn" disabled>Print Thermal Receipt</button>
+        </div>
+        <div id="receipt" class="receipt empty">No transaction yet.</div>
+      </section>
+    </main>
+
+    <section id="returnsSection" class="panel return-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="section-category category-returns">Returns</span>
+          <h2>Returns</h2>
+        </div>
+      </div>
+
+      <div class="return-tools">
+        <input id="returnInvoiceInput" type="text" placeholder="Original invoice (e.g. INV-...)" />
+        <button id="loadReturnSaleBtn" type="button">Load Sale</button>
+      </div>
+      <p id="returnSaleInfo" class="muted">Load a sale to process return.</p>
+
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Sold</th>
+              <th>Returned</th>
+              <th>Remaining</th>
+              <th>Return Qty</th>
+            </tr>
+          </thead>
+          <tbody id="returnItemsBody"></tbody>
+        </table>
+      </div>
+
+      <label>
+        Return Reason
+        <textarea id="returnReasonInput" rows="2" placeholder="Reason for return"></textarea>
+      </label>
+
+      <button id="processReturnBtn" type="button">Process Return</button>
+    </section>
+
+    <section id="adminInventorySection" class="panel dashboard-panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="section-category category-admin">Admin</span>
+          <h2>Inventory Management (Admin)</h2>
+        </div>
+      </div>
+
+      <form id="addProductForm" class="inventory-form">
+        <input id="nameInput" type="text" placeholder="Product name" required />
+        <input id="barcodeInput" type="text" placeholder="Barcode" required />
+        <input id="categoryInput" type="text" placeholder="Category" required />
+        <input id="priceInput" type="number" min="0" step="0.01" placeholder="Price (PKR)" required />
+        <input id="stockInput" type="number" min="0" step="1" placeholder="Stock" required />
+        <button type="submit">Add Product</button>
+      </form>
+
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Barcode</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Set Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="userManagementSection" class="panel dashboard-panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="section-category category-admin">Admin</span>
+          <h2>User Management (Admin)</h2>
+        </div>
+      </div>
+
+      <form id="createUserForm" class="inventory-form users-form">
+        <input id="newUsernameInput" type="text" placeholder="Username" required />
+        <input id="newPasswordInput" type="password" placeholder="Password (min 6)" required />
+        <select id="newRoleInput">
+          <option value="cashier">Cashier</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button type="submit">Create User</button>
+      </form>
+
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Active</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="endOfDaySection" class="panel dashboard-panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="section-category category-report">Reports</span>
+          <h2>End of Day Report (Admin)</h2>
+        </div>
+      </div>
+
+      <div class="eod-controls">
+        <input id="reportDateInput" type="date" />
+        <button id="loadReportBtn" type="button">Load Report</button>
+        <input id="closeNotesInput" type="text" placeholder="Close notes (optional)" />
+        <button id="closeDayBtn" type="button" class="secondary-btn">Close Day</button>
+      </div>
+      <p id="closureStatus" class="muted">No closure status loaded.</p>
+      <div class="eod-export-actions">
+        <button id="downloadClosingPdfBtn" type="button">Download Report (PDF)</button>
+        <button id="downloadClosingPngBtn" type="button" class="secondary-btn">Download Report (PNG)</button>
+      </div>
+
+      <div class="stats-grid eod-stats">
+        <article><p>Gross Sales</p><h3 id="eodGrossSales">PKR 0.00</h3></article>
+        <article><p>Discounts</p><h3 id="eodDiscounts">PKR 0.00</h3></article>
+        <article><p>Sales Total</p><h3 id="eodSalesTotal">PKR 0.00</h3></article>
+        <article><p>Refund Total</p><h3 id="eodReturnsTotal">PKR 0.00</h3></article>
+        <article><p>Net Revenue</p><h3 id="eodNetRevenue">PKR 0.00</h3></article>
+        <article><p>Transactions</p><h3 id="eodTransactions">0 / 0</h3></article>
+      </div>
+
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sale Invoice</th>
+              <th>Date</th>
+              <th>Cashier</th>
+              <th>Items</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="eodSalesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Return Invoice</th>
+              <th>Original Invoice</th>
+              <th>Date</th>
+              <th>Reason</th>
+              <th>Refund</th>
+            </tr>
+          </thead>
+          <tbody id="eodReturnsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="auditSection" class="panel dashboard-panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="section-category category-security">Security</span>
+          <h2>Audit Log (Admin)</h2>
+        </div>
+      </div>
+
+      <div class="audit-controls">
+        <input id="auditLimitInput" type="number" min="1" max="300" step="1" value="50" />
+        <button id="loadAuditBtn" type="button">Refresh Audit</button>
+      </div>
+
+      <div class="history-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="salesDashboardSection" class="panel dashboard-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="section-category category-analytics">Analytics</span>
+          <h2>Sales Dashboard</h2>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <article><p>Today's Revenue</p><h3 id="todayRevenue">PKR 0.00</h3></article>
+        <article><p>Transactions</p><h3 id="todayTransactions">0</h3></article>
+        <article><p>Average Ticket</p><h3 id="avgTicket">PKR 0.00</h3></article>
+        <article><p>Returns</p><h3 id="todayReturns">PKR 0.00</h3></article>
+        <article><p>Net Revenue</p><h3 id="todayNetRevenue">PKR 0.00</h3></article>
+      </div>
+
+      <div class="history-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Date</th>
+              <th>Cashier</th>
+              <th>Items</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="salesHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
